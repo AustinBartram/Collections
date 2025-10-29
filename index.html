@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Writing Tools Collection</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <h1>My Writing Tools Collection</h1>
+
+  <div class="input-section">
+    <select id="category">
+      <option value="company">Company</option>
+      <option value="Pen">Pen</option>
+      <option value="Pencil">Pencil / Mechanical</option>
+      <option value="Fountain">Fountain</option>
+      <option value="Calligraphy">Calligraphy</option>
+      <option value="Nibs">Nibs</option>
+      <option value="sets">Sets</option>
+      <option value="Other">Other</option>
+    </select>
+
+    <input type="text" id="itemName" placeholder="Item name" />
+    <input type="text" id="itemLink" placeholder="Link (optional)" />
+    <button id="addButton">Add</button>
+  </div>
+
+  <div id="lists">
+    <div class="category" id="company">
+      <h2>Company</h2>
+      <ul></ul>
+    </div>
+
+    <div class="category" id="Pen">
+      <h2>Pen</h2>
+      <ul></ul>
+    </div>
+
+    <div class="category" id="Pencil">
+      <h2>Pencil / Mechanical</h2>
+      <ul></ul>
+    </div>
+
+    <div class="category" id="Fountain">
+      <h2>Fountain</h2>
+      <ul></ul>
+    </div>
+
+    <div class="category" id="Calligraphy">
+      <h2>Calligraphy</h2>
+      <ul></ul>
+    </div>
+
+    <div class="category" id="Nibs">
+      <h2>Nibs</h2>
+      <ul></ul>
+    </div>
+
+    <div class="category" id="sets">
+      <h2>Sets</h2>
+      <ul></ul>
+    </div>
+
+    <div class="category" id="Other">
+      <h2>Other</h2>
+      <ul></ul>
+    </div>
+  </div>
+
+  <script>
+    // Load saved items from localStorage, with all categories initialized
+    const savedData = JSON.parse(localStorage.getItem("writingTools")) || {
+      company: [],
+      Pen: [],
+      Pencil: [],
+      Fountain: [],
+      Calligraphy: [],
+      Nibs: [],
+      sets: [],
+      Other: [],
+    };
+
+    // Function to render all saved items
+    function renderItems() {
+      Object.keys(savedData).forEach((category) => {
+        const ul = document.querySelector(`#${category} ul`);
+        if (!ul) return; 
+        ul.innerHTML = ""; 
+
+        savedData[category].forEach((item) => {
+          const li = document.createElement("li");
+          li.className = "item";
+
+          if (item.link) {
+            li.innerHTML = `<a href="${item.link}" target="_blank">${item.name}</a>`;
+          } else {
+            li.textContent = item.name;
+          }
+
+          // Add a delete button
+          const deleteBtn = document.createElement("button");
+          deleteBtn.textContent = "×";
+          deleteBtn.className = "delete-btn";
+          deleteBtn.onclick = () => deleteItem(category, item.name);
+          li.appendChild(deleteBtn);
+
+          ul.appendChild(li);
+        });
+      });
+    }
+
+    // Save to localStorage
+    function saveToLocal() {
+      localStorage.setItem("writingTools", JSON.stringify(savedData));
+    }
+
+    // Delete an item
+    function deleteItem(category, name) {
+      savedData[category] = savedData[category].filter(
+        (item) => item.name !== name
+      );
+      saveToLocal();
+      renderItems();
+    }
+
+    // Add new item
+    document.getElementById("addButton").addEventListener("click", function () {
+      const category = document.getElementById("category").value;
+      const name = document.getElementById("itemName").value.trim();
+      const link = document.getElementById("itemLink").value.trim();
+
+      if (name === "") {
+        alert("Please enter a name!");
+        return;
+      }
+
+      // Ensure the category array exists
+      if (!savedData[category]) {
+        savedData[category] = [];
+      }
+
+      savedData[category].push({ name, link });
+      saveToLocal();
+      renderItems();
+
+      // Clear inputs
+      document.getElementById("itemName").value = "";
+      document.getElementById("itemLink").value = "";
+    });
+
+    // Initial render
+    renderItems();
+  </script>
+</body>
+</html>
